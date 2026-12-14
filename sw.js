@@ -1,0 +1,38 @@
+// Lumilibro: funciona sin conexión. Sube VERSION cada vez que cambies archivos.
+const VERSION = 'lumilibro-v1';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'docs.js', 'store.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
+  'lib/pdf.min.mjs', 'lib/pdf.worker.min.mjs', 'lib/mammoth.browser.min.js', 'lib/jszip.min.js'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('lumilibro', 1);
+    r.onupgradeneeded = () => { const d = r.result; for (const n of ['files', 'lib', 'meta', 'inbox']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: n === 'inbox' ? 'k' : 'id' }); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function saveShared(files) {
+  const d = await idb();
+  await new Promise((res, rej) => {
+    const t = d.transaction('inbox', 'readwrite'); const st = t.objectStore('inbox');
+    files.forEach((f, i) => st.put({ k: Date.now() + '-' + i, name: f.name, blob: f }));
+    t.oncomplete = res; t.onerror = () => rej(t.error);
+  });
+}
+self.addEventListener('fetch', e => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method === 'POST' && url.pathname.endsWith('/share-target')) {
+    e.respondWith((async () => {
+      try { const fd = await req.formData(); await saveShared(fd.getAll('file').filter(f => f && f.name)); } catch (err) {}
+      return Response.redirect(new URL('./?shared=1', self.registration.scope).href, 303);
+    })());
+    return;
+  }
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => {
+    if (r && r.ok) { const c = r.clone(); caches.open(VERSION).then(ch => ch.put(req, c)); }
+    return r;
+  }).catch(() => req.mode === 'navigate' ? caches.match('index.html') : Response.error())));
+});

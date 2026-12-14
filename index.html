@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lumilibro</title>
+<meta name="theme-color" content="#F4F1EA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<header>
+ <button id="bMenu" title="Índice, búsqueda, marcas y biblioteca">☰</button>
+ <svg class="logo" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#F6D9A0"/><path d="M100 20A80 80 0 0 1 100 180Z" fill="#1F2A4D"/><rect x="62" y="55" width="76" height="92" rx="8" fill="#FFFCF4" stroke="#14213D" stroke-width="7"/></svg>
+ <div class="doc" id="docname">Lumilibro</div>
+ <button id="bMore" title="Mostrar u ocultar opciones">⌄ Opciones</button>
+ <div id="hmore">
+  <div class="chips" id="profiles"></div>
+  <div class="tools">
+   <button id="bPanel" title="Ajustar luz">☀ Luz</button>
+   <button id="bMode" title="1 o 2 páginas">▯▯ 2 págs</button>
+   <button id="bHi" class="amber" title="Subrayar: activa y selecciona texto">🖍 Subrayar</button>
+   <button id="bNote" title="Nota: toca la hoja">📝 Nota</button>
+   <button id="bPen" title="Lápiz">✏️ Lápiz</button>
+   <button id="bUndo" title="Deshacer">↶ Deshacer</button>
+   <button id="bBm" title="Marcar página">🔖 Marcar</button>
+   <button id="bRead" title="Leer en voz alta">🔊 Voz</button>
+   <button id="bFocus" title="Modo enfoque">🎯 Enfoque</button>
+   <button id="bBreak" title="Pausas">⏱ Pausa</button>
+  </div>
+ </div>
+</header>
+<div class="bar" id="panel">
+ <label>Brillo <input type="range" id="rBri" min="40" max="100" value="100"></label>
+ <label>Calidez <input type="range" id="rWarm" min="0" max="100" value="0"></label>
+ <label>Contraste <input type="range" id="rCon" min="70" max="130" value="100"></label>
+ <label>Letra <input type="range" id="rFs" min="12" max="28" value="16"></label>
+ <label>Cálido automático desde <select id="sAuto"><option value="">no</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
+ <span class="grp">Guardar esta luz: <button id="sDoc">para este documento</button><button id="sType">para este tipo</button><button id="sAll">para todos</button></span>
+ <label>Pausa cada <select id="sBreak"><option>10</option><option>20</option><option>30</option><option>45</option></select> min <button id="bBreakInfo" title="¿Por qué?">ⓘ</button></label>
+ <span class="note-txt">El brillo real de la pantalla no cambia: solo cómo se ve el documento.</span>
+</div>
+<div class="bar" id="readbar">
+ <button id="rPlay">▶ Leer</button><button id="rStop">■</button>
+ <label>Velocidad <input type="range" id="rRate" min="0.6" max="2" step="0.1" value="1"> <b id="rRateV">1.0×</b></label>
+ <label>Voz <select id="rVoice"></select></label>
+ <span class="note-txt">Lee las páginas visibles y pasa sola a las siguientes. No lee PDF escaneados (fotos).</span>
+</div>
+<div id="main">
+ <aside id="drawer"><div id="tabs"></div><div id="dbody"></div></aside>
+ <div id="stage">
+  <div id="spread"></div><div id="light"></div><div id="dim"></div><div id="focus"></div>
+  <div id="home">
+   <svg class="biglogo" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#F6D9A0"/><path d="M100 20A80 80 0 0 1 100 180Z" fill="#1F2A4D"/><rect x="62" y="55" width="76" height="92" rx="8" fill="#FFFCF4" stroke="#14213D" stroke-width="7"/></svg>
+   <h1>Lumilibro</h1>
+   <p>Lee PDF, Word (.docx) y EPUB con la luz que más te acomode.</p>
+   <button id="bOpenBig" class="primary">Abrir archivo</button>
+   <p class="small">También puedes arrastrar un archivo hasta aquí.</p>
+   <div id="recent"></div>
+  </div>
+  <div id="busyMsg">Abriendo…</div>
+ </div>
+</div>
+<footer><button id="prev">◀</button><input type="range" id="seek" min="1" value="1"><span id="pg">–</span><button id="next">▶</button></footer>
+<input type="file" id="file" accept=".pdf,.docx,.epub,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<input type="file" id="fileImp" accept=".json,application/json" hidden>
+<div id="sel"><button data-a="hl">🖍 Subrayar</button><button data-a="copy">Copiar</button><button data-a="quote">❝ Cita</button><a id="defl" target="_blank" rel="noopener">Definir</a></div>
+<div id="ned"><textarea id="nta" rows="4" placeholder="Escribe aquí…"></textarea><div><button id="ndel">🗑 Eliminar</button><button id="nok">Listo</button></div></div>
+<div id="toast"></div>
+<div id="pause"><div class="card"><div style="font-size:38px">👀</div><b>Pausa para los ojos</b><p>Mira algo a unos 6 metros de distancia durante 20 segundos.</p><div class="big" id="pcount">20</div>
+ <div id="pinfo"><b>Regla 20-20-20.</b> La Academia Americana de Oftalmología (aao.org) la recomienda para aliviar la fatiga visual al usar pantallas: cada 20 minutos, mirar algo a 20 pies (unos 6 metros) por 20 segundos. Es una pauta de comodidad; no reemplaza una consulta con tu oftalmólogo.</div>
+ <button id="pInfo">ⓘ ¿Por qué?</button> <button id="pSkip">Omitir</button> <button id="pLater">En 5 min</button></div></div>
+<script type="module" src="app.js"></script>
+</body></html>
