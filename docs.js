@@ -291,7 +291,7 @@ async function loadEpub(buf, name) {
 export async function openDoc(type, buf, name) {
   if (type === 'pdf') {
     let pdf;
-    try { pdf = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise; }
+    try { pdf = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)), isEvalSupported: false, enableXfa: false }).promise; }
     catch (e) {
       if (e && e.name === 'PasswordException') throw new Error('Este PDF tiene clave. Por ahora no puedo abrirlo.');
       throw new Error('No pude leer este PDF.');

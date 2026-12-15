@@ -6,7 +6,7 @@ header{background:var(--bg);padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px
 header .logo{width:30px;height:30px}
 header .doc{font-weight:600;color:var(--navy);flex:1;min-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips,.tools{display:flex;gap:4px;flex-wrap:wrap}
-button,select,input[type=search]{font:inherit;font-size:13px;border:1px solid #c9c2ae;background:#fff;color:var(--navy);border-radius:8px;padding:6px 9px;cursor:pointer}
+button,select,input[type=search]{font:inherit;font-size:13px;border:1px solid #c9c2ae;background:#fff;color:var(--navy);border-radius:10px;padding:6px 9px;cursor:pointer}
 button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 button.amber.on{background:var(--amber);border-color:var(--amber);color:#14213D}
 button.primary{background:var(--navy);color:#fff;font-size:16px;padding:12px 22px;border-radius:12px}
@@ -102,6 +102,20 @@ footer input{flex:1}
 #pause .card{background:var(--bg);color:var(--navy);border-radius:14px;padding:20px;max-width:340px;text-align:center;font-size:14px}
 #pause .big{font-size:42px;font-weight:700;color:var(--amber)}
 #pinfo{display:none;text-align:left;background:#fff;border-radius:8px;padding:8px;margin:10px 0;font-size:12px}
+button.tile{width:58px;height:54px;padding:3px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;line-height:1.1;overflow:hidden}
+button.tile span{font-size:19px;line-height:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:none;align-items:center;justify-content:center;padding:10px}
+.ov.show{display:flex}
+.ov .card{background:var(--bg);color:var(--navy);border-radius:14px;padding:16px 18px;width:min(460px,100%);max-height:92dvh;overflow:auto;font-size:14px}
+.ov h2{margin:0 0 6px}.ov h3{margin:12px 0 4px;font-size:15px}.ov p{margin:4px 0}.ov ul{margin:4px 0;padding-left:20px}
+.ov .small{font-size:12px;opacity:.75}
+.ov .row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.ov input{display:block;width:100%;margin:6px 0;padding:10px;border:1px solid #c9c2ae;border-radius:10px;font-size:18px;text-align:center;letter-spacing:4px}
+.ov button.link{background:none;border:0;text-decoration:underline;font-size:12px;opacity:.8;margin-top:6px}
+#lock{z-index:100;background:#2b2b2b}
+#bkBanner{position:fixed;left:8px;right:8px;bottom:56px;z-index:65;background:var(--navy);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;display:none;gap:8px;align-items:center;flex-wrap:wrap}
+#bkBanner.show{display:flex}
+#bkBanner span{flex:1;min-width:160px}
 @media(max-width:760px){
  #hmore{display:flex;flex-wrap:wrap;gap:6px;width:100%}
  #drawer{position:absolute;inset:0 auto 0 0;width:86%;max-width:330px;box-shadow:4px 0 16px rgba(0,0,0,.5)}
