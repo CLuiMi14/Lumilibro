@@ -16,3 +16,10 @@ Todo funciona **sin conexión** y los datos quedan **solo en tu equipo** (Indexe
 - Los subrayados y notas de Word/EPUB se anclan al texto (sobreviven a cambios de tamaño). Los trazos de lápiz en Word/EPUB quedan ligados al tamaño actual de pantalla y letra.
 - No soporta: PDF con clave, PDF escaneados (sin texto) para voz/búsqueda, .doc antiguo.
 - "Abrir con Lumilibro" desde el sistema (PC) y "Compartir" (Android) están declarados en el manifiesto; depende del navegador y sistema.
+
+## Novedades v1.1
+- Respaldo completo (biblioteca + marcas + ajustes, sin los archivos) y aviso semanal; restaurar suma sin borrar.
+- PIN opcional (bloquea la pantalla; no cifra los datos). Botón "i" con ayuda, respaldo y PIN.
+- `sw.js` solo borra cachés `lumilibro-*` (ya no toca los de otras apps del mismo origen).
+- Importar marcas valida y limpia el contenido; CSP en index.html; PDF.js sin `eval`.
+- Botones cuadrados semiredondeados e ícono nuevo (medallón L verde).

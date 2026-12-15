@@ -1,10 +1,10 @@
 // Lumilibro: funciona sin conexión. Sube VERSION cada vez que cambies archivos.
-const VERSION = 'lumilibro-v1';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'docs.js', 'store.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
+const VERSION = 'lumilibro-v2';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'docs.js', 'store.js', 'backup.js', 'lock.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'lib/pdf.min.mjs', 'lib/pdf.worker.min.mjs', 'lib/mammoth.browser.min.js', 'lib/jszip.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('lumilibro-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 function idb() {
   return new Promise((res, rej) => {
@@ -31,7 +31,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => {
+  e.respondWith(caches.open(VERSION).then(c0 => c0.match(req, { ignoreSearch: true })).then(hit => hit || fetch(req).then(r => {
     if (r && r.ok) { const c = r.clone(); caches.open(VERSION).then(ch => ch.put(req, c)); }
     return r;
   }).catch(() => req.mode === 'navigate' ? caches.match('index.html') : Response.error())));

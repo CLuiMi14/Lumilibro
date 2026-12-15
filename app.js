@@ -1,5 +1,7 @@
 import * as store from './store.js';
 import { openDoc, textNodes, offsetOf } from './docs.js';
+import * as bk from './backup.js';
+import * as lock from './lock.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
@@ -17,7 +19,7 @@ const PROF = {
   Sepia: { p: '#f1e4c8', i: '#4a3720', bri: 92, warm: 50, con: 95 },
   Noche: { p: '#1d2230', i: '#e3dccb', bri: 80, warm: 40, con: 95 }
 };
-let CFG = { prof: 'Día', auto: '21:00', def: {}, fs: 16, breakMin: 20, breakOn: false };
+let CFG = { prof: 'Día', auto: '21:00', def: {}, fs: 16, breakMin: 20, breakOn: false, since: 0, lastBackup: 0, bkSnooze: 0 };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem('lumilibro:cfg') || '{}')); } catch (e) {}
 const saveCfg = () => { try { localStorage.setItem('lumilibro:cfg', JSON.stringify(CFG)); } catch (e) {} };
 
@@ -75,7 +77,7 @@ async function openFromLib(id) {
 async function load(id, type, buf, name, size, persist) {
   stopRead(); closeNote(); flushMeta();
   const doc = await openDoc(type, buf, name);
-  if (persist) { try { await store.put('files', { id, blob: new Blob([buf]) }); } catch (e) { toast('No pude guardar una copia en este equipo; se abre igual.'); } }
+  if (persist) { bk.askPersist().then(v => { S.persisted = v; }); try { await store.put('files', { id, blob: new Blob([buf]) }); } catch (e) { toast('No pude guardar una copia en este equipo; se abre igual.'); } }
   let meta = null; try { meta = await store.get('meta', id); } catch (e) {}
   meta = Object.assign({ id, pos: null, profile: null, bm: [], hl: [], notes: [], quotes: [], ink: {} }, meta || {});
   S.doc = doc; S.id = id; S.meta = meta; S.name = name; S.find = ''; UNDO.length = 0;
@@ -163,7 +165,7 @@ function prefetch() {
 function ui() {
   $('#pg').textContent = S.pageCount ? (S.two ? `${S.cur + 1}-${Math.min(S.cur + 2, S.pageCount)}` : S.cur + 1) + '/' + S.pageCount : '–';
   $('#seek').max = Math.max(1, S.pageCount); $('#seek').value = S.cur + 1;
-  $('#bMode').textContent = S.two ? '▯▯ 2 págs' : '▯ 1 pág';
+  $('#bMode').innerHTML = S.two ? '<span>▯▯</span>2 págs' : '<span>▯</span>1 pág';
   $('#bBm').classList.toggle('on', S.bmPages.has(S.cur) || (S.two && S.bmPages.has(S.cur + 1)));
   [['hi', 'Hi'], ['note', 'Note'], ['pen', 'Pen']].forEach(([t, b]) => $('#b' + b).classList.toggle('on', S.tool === t));
   $('#bPanel').classList.toggle('on', $('#panel').classList.contains('show'));
@@ -439,9 +441,9 @@ async function drawer() {
     else {
       const m = S.meta, pl = p => pageLabel(p);
       h = '<h4>Marcadores</h4>' + (m.bm.map((p, i) => `<div class="it" data-bm="${i}"><div class="tx">🔖 Página ${pl(p)}</div><button class="x" data-xbm="${i}">✕</button></div>`).join('') || '<small>Sin marcadores</small>')
-        + '<h4>Subrayados</h4>' + (m.hl.map(x => `<div class="it" data-hl="${x.id}"><div class="tx">${esc(x.t.slice(0, 160))}<small>pág. ${pl(x.p != null ? x.p : { s: x.s, o: x.a })}</small></div><button class="x" data-xhl="${x.id}">✕</button></div>`).join('') || '<small>Sin subrayados</small>')
-        + '<h4>Notas</h4>' + (m.notes.map(x => `<div class="it" data-nt="${x.id}"><div class="tx">📝 ${esc(x.t || '(nota vacía)')}<small>pág. ${pl(x.p != null ? x.p : { s: x.s, o: x.o })}</small></div><button class="x" data-xnt="${x.id}">✕</button></div>`).join('') || '<small>Sin notas</small>')
-        + '<h4>Citas</h4>' + (m.quotes.map(x => `<div class="it" data-q="${x.id}"><div class="tx">❝ ${esc(x.t.slice(0, 200))}<small>pág. ${pl(x.pos)}</small></div><button class="x" data-xq="${x.id}">✕</button></div>`).join('') || '<small>Selecciona texto y toca “❝ Cita”</small>')
+        + '<h4>Subrayados</h4>' + (m.hl.map(x => `<div class="it" data-hl="${esc(x.id)}"><div class="tx">${esc(x.t.slice(0, 160))}<small>pág. ${pl(x.p != null ? x.p : { s: x.s, o: x.a })}</small></div><button class="x" data-xhl="${esc(x.id)}">✕</button></div>`).join('') || '<small>Sin subrayados</small>')
+        + '<h4>Notas</h4>' + (m.notes.map(x => `<div class="it" data-nt="${esc(x.id)}"><div class="tx">📝 ${esc(x.t || '(nota vacía)')}<small>pág. ${pl(x.p != null ? x.p : { s: x.s, o: x.o })}</small></div><button class="x" data-xnt="${esc(x.id)}">✕</button></div>`).join('') || '<small>Sin notas</small>')
+        + '<h4>Citas</h4>' + (m.quotes.map(x => `<div class="it" data-q="${esc(x.id)}"><div class="tx">❝ ${esc(x.t.slice(0, 200))}<small>pág. ${pl(x.pos)}</small></div><button class="x" data-xq="${esc(x.id)}">✕</button></div>`).join('') || '<small>Selecciona texto y toca “❝ Cita”</small>')
         + '<h4>Compartir y respaldar</h4><div class="it" data-act="txt"><div class="tx">Exportar resumen (texto)<small>subrayados, notas y citas</small></div></div>'
         + '<div class="it" data-act="exp"><div class="tx">Exportar mis marcas (archivo)<small>para respaldar o pasar a otro equipo</small></div></div>'
         + '<div class="it" data-act="imp"><div class="tx">Importar marcas<small>de un archivo .lumilibro.json</small></div></div>';
@@ -450,8 +452,10 @@ async function drawer() {
   if (S.tab === 'biblioteca') {
     let lib = []; try { lib = (await store.all('lib')).sort((a, b) => b.opened - a.opened); } catch (e) {} if (tok !== drawTok) return;
     h = '<button id="bOpen" style="width:100%">+ Abrir archivo (PDF, Word, EPUB)</button><h4>Seguir leyendo</h4>'
-      + (lib.map(x => `<div class="it" data-lib="${x.id}"><div class="tx">${typeIcon(x.type)} ${esc(x.name)}<small>${x.pct || 0}% leído${x.id === S.id ? ' · abierto ahora' : ''}</small></div><button class="x" data-xlib="${x.id}" title="Quitar de la biblioteca">✕</button></div>`).join('') || '<small>Aún no has abierto archivos.</small>')
-      + '<p style="opacity:.6">Se guarda una copia del archivo y la página donde quedaste, solo en este equipo.</p>';
+      + (lib.map(x => `<div class="it" data-lib="${esc(x.id)}"><div class="tx">${typeIcon(x.type)} ${esc(x.name)}<small>${x.pct || 0}% leído${x.id === S.id ? ' · abierto ahora' : ''}</small></div><button class="x" data-xlib="${esc(x.id)}" title="Quitar de la biblioteca">✕</button></div>`).join('') || '<small>Aún no has abierto archivos.</small>')
+      + '<p style="opacity:.6">Se guarda una copia del archivo y la página donde quedaste, solo en este equipo.</p>'
+      + '<h4>Respaldar y restaurar</h4><div class="it" data-act="bkfull"><div class="tx">Respaldar todo (archivo)<small>biblioteca, marcas y ajustes de todos los documentos</small></div></div>'
+      + '<div class="it" data-act="bkres"><div class="tx">Restaurar respaldo<small>suma lo del respaldo; no borra lo que ya tienes</small></div></div>';
   }
   if (tok === drawTok) b.innerHTML = h;
 }
@@ -477,6 +481,8 @@ $('#dbody').addEventListener('click', async e => {
   else if (it.dataset.act === 'txt') exportText();
   else if (it.dataset.act === 'exp') exportMarks();
   else if (it.dataset.act === 'imp') $('#fileImp').click();
+  else if (it.dataset.act === 'bkfull') fullBackup();
+  else if (it.dataset.act === 'bkres') $('#fileBk').click();
   else if (it.dataset.res != null) go(S.results[+it.dataset.res].pos);
 });
 // búsqueda en el documento
@@ -522,10 +528,7 @@ async function importMarks(file) {
   try {
     const d = JSON.parse(await file.text());
     if (d.app !== 'lumilibro' || d.docId !== S.id) { toast('Ese archivo de marcas es de otro documento.', 5000); return; }
-    const m = S.meta, merge = (a, b) => { const ids = new Set(a.map(x => x.id)); b.forEach(x => { if (!x.id || !ids.has(x.id)) a.push(x); }); };
-    merge(m.hl, d.hl || []); merge(m.notes, d.notes || []); merge(m.quotes, d.quotes || []);
-    (d.bm || []).forEach(p => { if (!m.bm.some(q => JSON.stringify(q) === JSON.stringify(p))) m.bm.push(p); });
-    Object.keys(d.ink || {}).forEach(k => { if (!m.ink[k]) m.ink[k] = d.ink[k]; });
+    bk.mergeMarks(S.meta, bk.cleanMarks(d));
     if (S.doc.kind === 'reflow') S.doc.cache = []; bmPages(); saveMetaSoon(); await render(); toast('Marcas importadas');
   } catch (e) { toast('No pude leer ese archivo de marcas.'); }
 }
@@ -658,7 +661,7 @@ if (innerWidth <= 760) { $('#hmore').classList.add('hide'); $('#bMore').textCont
 async function showHome() {
   $('#home').classList.add('show'); const r = $('#recent'); r.innerHTML = '';
   let lib = []; try { lib = (await store.all('lib')).sort((a, b) => b.opened - a.opened).slice(0, 6); } catch (e) {}
-  if (lib.length) r.innerHTML = '<p class="small">Seguir leyendo</p>' + lib.map(x => `<div class="it" data-lib="${x.id}"><div class="tx">${typeIcon(x.type)} ${esc(x.name)}<small>${x.pct || 0}% leído</small></div></div>`).join('');
+  if (lib.length) r.innerHTML = '<p class="small">Seguir leyendo</p>' + lib.map(x => `<div class="it" data-lib="${esc(x.id)}"><div class="tx">${typeIcon(x.type)} ${esc(x.name)}<small>${x.pct || 0}% leído</small></div></div>`).join('');
 }
 $('#recent').addEventListener('click', e => { const it = e.target.closest('.it'); if (it) openFromLib(it.dataset.lib); });
 $('#bOpenBig').onclick = () => $('#file').click();
@@ -677,13 +680,116 @@ new ResizeObserver(() => {
   }, 200);
 }).observe($('#stage'));
 
+
+// ---------- respaldo completo ----------
+const fmtDate = t => t ? new Date(t).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : 'nunca';
+async function fullBackup() {
+  try {
+    await flushMeta();
+    const cfg = Object.assign({}, CFG);
+    const d = await bk.buildBackup(cfg);
+    if (!d.lib.length && !d.meta.length) { toast('Aún no hay nada que respaldar.'); return; }
+    const day = new Date().toISOString().slice(0, 10);
+    download(new Blob([JSON.stringify(d)], { type: 'application/json' }), `lumilibro-respaldo-${day}.json`);
+    CFG.lastBackup = Date.now(); saveCfg(); hideBanner(); refreshInfo();
+    toast('Respaldo guardado. No está cifrado: guárdalo en un lugar privado.', 5500);
+  } catch (e) { toast('No pude crear el respaldo: ' + e.message, 5000); }
+}
+async function restoreFull(file) {
+  try {
+    const r = await bk.restoreBackup(file, CFG);
+    if (r.cfg && r.cfg.def && typeof r.cfg.def === 'object') for (const k of ['pdf', 'docx', 'epub', '_']) if (!CFG.def[k] && r.cfg.def[k] && PROF[r.cfg.def[k].prof]) CFG.def[k] = r.cfg.def[k];
+    saveCfg(); drawer();
+    toast(`Restaurado: ${r.nl} documento(s) nuevos y marcas de ${r.nm}. Para leer un archivo, ábrelo de nuevo.`, 6500);
+  } catch (e) { toast(e.message || 'No pude leer ese respaldo.', 5000); }
+}
+$('#fileBk').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restoreFull(f); };
+function hideBanner() { $('#bkBanner').classList.remove('show'); }
+async function checkBackupReminder() {
+  if (!CFG.since) { CFG.since = Date.now(); saveCfg(); }
+  let n = 0; try { n = (await store.all('lib')).length; } catch (e) {}
+  const last = CFG.lastBackup || CFG.since, days = Math.floor((Date.now() - last) / 864e5);
+  if (!n || days < 7 || Date.now() < CFG.bkSnooze) return;
+  $('#bkTxt').textContent = CFG.lastBackup ? `Hace ${days} días que no respaldas tus marcas.` : 'Aún no has respaldado tus marcas y biblioteca.';
+  $('#bkBanner').classList.add('show');
+}
+$('#bkNow').onclick = fullBackup;
+$('#bkLater').onclick = () => { CFG.bkSnooze = Date.now() + 864e5; saveCfg(); hideBanner(); };
+
+// ---------- información, seguridad y PIN ----------
+function refreshInfo() {
+  $('#infoPersist').textContent = 'Protección contra borrado automático del navegador: ' + (S.persisted === true ? 'activa.' : S.persisted === false ? 'no concedida (haz respaldos con frecuencia).' : 'no disponible en este navegador.');
+  $('#infoBackup').textContent = 'Último respaldo completo: ' + fmtDate(CFG.lastBackup) + '.';
+  $('#infoVer').textContent = 'Versión 1.1';
+  const r = $('#pinRow'); r.textContent = '';
+  const mk = (t, f) => { const b = el('button'); b.textContent = t; b.onclick = f; r.append(b); };
+  if (lock.hasPin()) { mk('Cambiar PIN', () => pinDialog('change')); mk('Quitar PIN', () => pinDialog('remove')); }
+  else mk('Activar PIN', () => pinDialog('set'));
+}
+$('#bInfo').onclick = () => { bk.askPersist().then(v => { S.persisted = v; refreshInfo(); }); refreshInfo(); $('#info').classList.add('show'); };
+$('#iClose').onclick = () => $('#info').classList.remove('show');
+$('#info').addEventListener('click', e => { if (e.target.id === 'info') $('#info').classList.remove('show'); });
+$('#iBk').onclick = fullBackup; $('#iRes').onclick = () => $('#fileBk').click();
+
+let lockResolve = null;
+function showLock(title, msg, { second = false, cancel = false, forgot = false, ok = 'Aceptar' } = {}) {
+  $('#lkTitle').textContent = title; $('#lkMsg').textContent = msg; $('#lkPin').value = ''; $('#lkPin2').value = '';
+  $('#lkPin2').style.display = second ? 'block' : 'none'; $('#lkCancel').style.display = cancel ? '' : 'none';
+  $('#lkForgot').style.display = forgot ? '' : 'none'; $('#lkOk').textContent = ok;
+  $('#lock').classList.add('show'); setTimeout(() => $('#lkPin').focus(), 50);
+  return new Promise(res => { lockResolve = res; });
+}
+const closeLock = () => $('#lock').classList.remove('show');
+$('#lkOk').onclick = () => lockResolve && lockResolve({ pin: $('#lkPin').value, pin2: $('#lkPin2').value });
+$('#lkCancel').onclick = () => lockResolve && lockResolve(null);
+$('#lkPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lkOk').click(); });
+$('#lkPin2').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lkOk').click(); });
+$('#lkForgot').onclick = async () => {
+  if (!confirm('Olvidé mi PIN: esto BORRA todos los datos de Lumilibro en este equipo (archivos, marcas y ajustes). Solo hazlo si tienes un respaldo. ¿Continuar?')) return;
+  if (!confirm('Última confirmación: se borrará todo y la app quedará como nueva.')) return;
+  try { indexedDB.deleteDatabase('lumilibro'); Object.keys(localStorage).filter(k => k.startsWith('lumilibro:')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  setTimeout(() => location.reload(), 400);
+};
+async function askCurrentPin(title, cancel) {
+  let note = 'Escribe tu PIN.';
+  for (;;) {
+    const r = await showLock(title, note, { cancel, forgot: true, ok: 'Entrar' });
+    if (!r) { closeLock(); return false; }
+    const c = await lock.checkPin(r.pin);
+    if (c === true) { closeLock(); return true; }
+    note = c && c.wait ? `Demasiados intentos. Espera ${c.wait} s.` : 'PIN incorrecto.';
+  }
+}
+async function pinDialog(mode) {
+  if (mode === 'change' || mode === 'remove') { if (!(await askCurrentPin(mode === 'remove' ? 'Quitar PIN' : 'Cambiar PIN', true))) return; }
+  if (mode === 'remove') { lock.removePin(); refreshInfo(); toast('PIN quitado'); return; }
+  for (;;) {
+    const r = await showLock('Nuevo PIN', 'De 4 a 8 números. Si lo olvidas, la única salida es borrar los datos de la app.', { second: true, cancel: true, ok: 'Guardar' });
+    if (!r) { closeLock(); return; }
+    if (!lock.validPin(r.pin)) { $('#lkMsg').textContent = 'El PIN debe tener de 4 a 8 números.'; continue; }
+    if (r.pin !== r.pin2) { $('#lkMsg').textContent = 'Los dos PIN no coinciden.'; continue; }
+    await lock.setPin(r.pin); closeLock(); lastActive = Date.now(); refreshInfo(); toast('PIN activado'); return;
+  }
+}
+let hiddenAt = 0, lastActive = Date.now(), locking = false;
+async function lockNow() {
+  if (!lock.hasPin() || locking) return; locking = true;
+  await askCurrentPin('Lumilibro bloqueado', false); locking = false; lastActive = Date.now();
+}
+addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 120000) lockNow();
+});
+
 (async function init() {
   sync(); ui(); setMore(!(innerWidth <= 760));
+  if (lock.hasPin()) await lockNow();
+  bk.askPersist().then(v => { S.persisted = v; });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   try {
     const inbox = await store.all('inbox');
     if (inbox.length) { for (const x of inbox) await store.del('inbox', x.k); await openFile(new File([inbox[0].blob], inbox[0].name)); return; }
   } catch (e) {}
-  showHome();
+  showHome(); checkBackupReminder();
 })();
 window.__lumi = { S, openFile, render, relayout, go, flip, CFG };

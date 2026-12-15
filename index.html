@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lumilibro</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="theme-color" content="#F4F1EA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -17,16 +18,17 @@
  <div id="hmore">
   <div class="chips" id="profiles"></div>
   <div class="tools">
-   <button id="bPanel" title="Ajustar luz">☀ Luz</button>
-   <button id="bMode" title="1 o 2 páginas">▯▯ 2 págs</button>
-   <button id="bHi" class="amber" title="Subrayar: activa y selecciona texto">🖍 Subrayar</button>
-   <button id="bNote" title="Nota: toca la hoja">📝 Nota</button>
-   <button id="bPen" title="Lápiz">✏️ Lápiz</button>
-   <button id="bUndo" title="Deshacer">↶ Deshacer</button>
-   <button id="bBm" title="Marcar página">🔖 Marcar</button>
-   <button id="bRead" title="Leer en voz alta">🔊 Voz</button>
-   <button id="bFocus" title="Modo enfoque">🎯 Enfoque</button>
-   <button id="bBreak" title="Pausas">⏱ Pausa</button>
+   <button id="bPanel" class="tile" title="Ajustar luz"><span>☀</span>Luz</button>
+   <button id="bMode" class="tile" title="1 o 2 páginas"><span>▯▯</span>2 págs</button>
+   <button id="bHi" class="tile amber" title="Subrayar: activa y selecciona texto"><span>🖍</span>Subrayar</button>
+   <button id="bNote" class="tile" title="Nota: toca la hoja"><span>📝</span>Nota</button>
+   <button id="bPen" class="tile" title="Lápiz"><span>✏️</span>Lápiz</button>
+   <button id="bUndo" class="tile" title="Deshacer"><span>↶</span>Deshacer</button>
+   <button id="bBm" class="tile" title="Marcar página"><span>🔖</span>Marcar</button>
+   <button id="bRead" class="tile" title="Leer en voz alta"><span>🔊</span>Voz</button>
+   <button id="bFocus" class="tile" title="Modo enfoque"><span>🎯</span>Enfoque</button>
+   <button id="bInfo" class="tile" title="Información, respaldo y seguridad"><span>ⓘ</span>Info</button>
+   <button id="bBreak" class="tile" title="Pausas"><span>⏱</span>Pausa</button>
   </div>
  </div>
 </header>
@@ -66,6 +68,34 @@
 <input type="file" id="fileImp" accept=".json,application/json" hidden>
 <div id="sel"><button data-a="hl">🖍 Subrayar</button><button data-a="copy">Copiar</button><button data-a="quote">❝ Cita</button><a id="defl" target="_blank" rel="noopener">Definir</a></div>
 <div id="ned"><textarea id="nta" rows="4" placeholder="Escribe aquí…"></textarea><div><button id="ndel">🗑 Eliminar</button><button id="nok">Listo</button></div></div>
+<div id="bkBanner"><span id="bkTxt"></span> <button id="bkNow">Respaldar ahora</button> <button id="bkLater">Después</button></div>
+<div id="info" class="ov"><div class="card">
+ <h2>Lumilibro</h2>
+ <p>Lector de PDF, Word y EPUB con perfiles de luz, 1 o 2 páginas, voz, subrayado, notas y lápiz.</p>
+ <h3>Cómo usarlo</h3>
+ <ul><li><b>☰</b> abre índice, búsqueda, marcas y biblioteca.</li><li><b>☀ Luz</b> ajusta brillo, calidez y letra; guárdala por documento, tipo o para todos.</li><li>Pasa la página con ◀ ▶, las flechas del teclado o deslizando.</li></ul>
+ <h3>Tus datos</h3>
+ <p>Todo queda solo en este equipo (sin nube ni cuentas). Los archivos que abres se copian al almacenamiento del navegador para retomarlos.</p>
+ <p id="infoPersist"></p>
+ <p id="infoBackup"></p>
+ <div class="row"><button id="iBk">Respaldar todo</button><button id="iRes">Restaurar respaldo</button></div>
+ <p class="small">El respaldo incluye biblioteca, marcas y ajustes, no los archivos (se reabren desde su origen). No está cifrado: guárdalo en un lugar privado.</p>
+ <h3>PIN opcional</h3>
+ <p class="small">Bloquea la pantalla al abrir la app y tras 2 minutos fuera. Protege de miradas casuales; no cifra los archivos guardados en el navegador.</p>
+ <div class="row" id="pinRow"></div>
+ <h3>Acerca de</h3>
+ <p class="small" id="infoVer"></p>
+ <p class="small">Librerías: PDF.js (Apache-2.0), mammoth (BSD-2), JSZip (MIT). Pausas 20-20-20: Academia Americana de Oftalmología. El brillo real de la pantalla no cambia.</p>
+ <button id="iClose" class="primary">Cerrar</button>
+</div></div>
+<div id="lock" class="ov"><div class="card">
+ <h2 id="lkTitle">Lumilibro</h2><p id="lkMsg" class="small"></p>
+ <input id="lkPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN">
+ <input id="lkPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Repite el PIN">
+ <div class="row"><button id="lkOk" class="primary">Entrar</button><button id="lkCancel">Cancelar</button></div>
+ <button id="lkForgot" class="link">Olvidé mi PIN</button>
+</div></div>
+<input type="file" id="fileBk" accept=".json,application/json" hidden>
 <div id="toast"></div>
 <div id="pause"><div class="card"><div style="font-size:38px">👀</div><b>Pausa para los ojos</b><p>Mira algo a unos 6 metros de distancia durante 20 segundos.</p><div class="big" id="pcount">20</div>
  <div id="pinfo"><b>Regla 20-20-20.</b> La Academia Americana de Oftalmología (aao.org) la recomienda para aliviar la fatiga visual al usar pantallas: cada 20 minutos, mirar algo a 20 pies (unos 6 metros) por 20 segundos. Es una pauta de comodidad; no reemplaza una consulta con tu oftalmólogo.</div>
