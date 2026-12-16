@@ -1,5 +1,5 @@
 // Lumilibro: funciona sin conexión. Sube VERSION cada vez que cambies archivos.
-const VERSION = 'lumilibro-v2';
+const VERSION = 'lumilibro-v3';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'docs.js', 'store.js', 'backup.js', 'lock.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'lib/pdf.min.mjs', 'lib/pdf.worker.min.mjs', 'lib/mammoth.browser.min.js', 'lib/jszip.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -21,7 +21,7 @@ async function saveShared(files) {
     t.oncomplete = res; t.onerror = () => rej(t.error);
   });
 }
-self.addEventListener('fetch', e => {
+const _alBuscar = e => {
   const req = e.request, url = new URL(req.url);
   if (req.method === 'POST' && url.pathname.endsWith('/share-target')) {
     e.respondWith((async () => {
@@ -35,4 +35,8 @@ self.addEventListener('fetch', e => {
     if (r && r.ok) { const c = r.clone(); caches.open(VERSION).then(ch => ch.put(req, c)); }
     return r;
   }).catch(() => req.mode === 'navigate' ? caches.match('index.html') : Response.error())));
-});
+};
+self.addEventListener('fetch', e => { if (e.request.mode === 'navigate') e.waitUntil(ensure().catch(() => {})); _alBuscar(e); });
+
+// Autorreparación: si el navegador borró archivos guardados, se bajan de nuevo al abrir la app con internet.
+async function ensure(){const c=await caches.open(VERSION);const falta=[];for(const u of FILES)if(!(await c.match(u)))falta.push(u);await Promise.allSettled(falta.map(u=>c.add(new Request(u,{cache:'reload'}))))}
