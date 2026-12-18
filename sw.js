@@ -1,6 +1,6 @@
 // Lumilibro: funciona sin conexión. Sube VERSION cada vez que cambies archivos.
-const VERSION = 'lumilibro-v3';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'docs.js', 'store.js', 'backup.js', 'lock.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
+const VERSION = 'lumilibro-v4';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'docs.js', 'store.js', 'backup.js', 'lock.js', 'manifest.webmanifest', 'icon.svg?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2', 'icon-maskable-512.png?v=2',
   'lib/pdf.min.mjs', 'lib/pdf.worker.min.mjs', 'lib/mammoth.browser.min.js', 'lib/jszip.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
