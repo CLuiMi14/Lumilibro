@@ -693,6 +693,7 @@ new ResizeObserver(() => {
 
 // ---------- respaldo completo ----------
 const fmtDate = t => t ? new Date(t).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : 'nunca';
+if (window.CL_MANT) window.CL_MANT.backup = () => fullBackup();
 async function fullBackup() {
   try {
     await flushMeta();
@@ -730,7 +731,7 @@ $('#bkLater').onclick = () => { CFG.bkSnooze = Date.now() + 864e5; saveCfg(); hi
 function refreshInfo() {
   $('#infoPersist').textContent = 'Protección contra borrado automático del navegador: ' + (S.persisted === true ? 'activa.' : S.persisted === false ? 'no concedida (haz respaldos con frecuencia).' : 'no disponible en este navegador.');
   $('#infoBackup').textContent = 'Último respaldo completo: ' + fmtDate(CFG.lastBackup) + '.';
-  $('#infoVer').textContent = 'Versión 1.1';
+  $('#infoVer').textContent = 'Versión 1.2';
   const r = $('#pinRow'); r.textContent = '';
   const mk = (t, f) => { const b = el('button'); b.textContent = t; b.onclick = f; r.append(b); };
   if (lock.hasPin()) { mk('Cambiar PIN', () => pinDialog('change')); mk('Quitar PIN', () => pinDialog('remove')); }
