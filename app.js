@@ -701,9 +701,10 @@ async function fullBackup() {
     const d = await bk.buildBackup(cfg);
     if (!d.lib.length && !d.meta.length) { toast('Aún no hay nada que respaldar.'); return; }
     const day = new Date().toISOString().slice(0, 10);
-    download(new Blob([JSON.stringify(d)], { type: 'application/json' }), `lumilibro-respaldo-${day}.json`);
+    const r = await CLGuardar.guardar(new Blob([JSON.stringify(d)], { type: 'application/json' }), `lumilibro-respaldo-${day}.json`, { titulo: 'Respaldo Lumilibro' });
+    if (r === 'cancelado') { toast(CLGuardar.mensaje(r)); return; }
     CFG.lastBackup = Date.now(); saveCfg(); hideBanner(); refreshInfo();
-    toast('Respaldo guardado. No está cifrado: guárdalo en un lugar privado.', 5500);
+    toast(CLGuardar.mensaje(r) + ' No está cifrado: guárdalo en un lugar privado.', 5500);
   } catch (e) { toast('No pude crear el respaldo: ' + e.message, 5000); }
 }
 async function restoreFull(file) {
