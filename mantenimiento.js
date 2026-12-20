@@ -90,7 +90,7 @@
     var conf = el(doc, 'div', { 'class': 'clm-box' }); conf.hidden = !ST.conf; bDel.hidden = ST.conf;
     conf.appendChild(el(doc, 'p', {}, '⚠ Se borrarán TODOS los datos de ' + cfg.label + ' en este dispositivo. No se puede deshacer.'));
     if (cfg.aviso) conf.appendChild(el(doc, 'p', {}, cfg.aviso));
-    if (cfg.backup && (!cfg.puedeBackup || cfg.puedeBackup())) { var bBk = el(doc, 'button', { type: 'button' }, '⬇ Descargar respaldo ahora'); conf.appendChild(bBk); bBk.onclick = function () { try { cfg.backup(); } catch (e) { msg.textContent = 'No pude crear el respaldo.'; } }; }
+    if (cfg.backup && (!cfg.puedeBackup || cfg.puedeBackup())) { var bBk = el(doc, 'button', { type: 'button' }, '⬇ Respaldar ahora'); conf.appendChild(bBk); bBk.onclick = function () { try { cfg.backup(); } catch (e) { msg.textContent = 'No pude crear el respaldo.'; } }; }
     var chk = null;
     if (cfg.shared) {
       var lb = el(doc, 'label'); chk = el(doc, 'input', { type: 'checkbox' }); chk.checked = ST.shared; chk.onchange = function () { ST.shared = chk.checked; }; lb.appendChild(chk);
