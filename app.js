@@ -40,7 +40,7 @@ function sync() {
   $('#spread').style.filter = `drop-shadow(0 8px 24px rgba(0,0,0,.45)) contrast(${S.con}%)`;
   r.setProperty('--paper', PROF[S.prof].p); r.setProperty('--ink', PROF[S.prof].i); r.setProperty('--fs', S.fs + 'px');
   $('#spread').classList.toggle('night', S.prof === 'Noche');
-  $('#rBri').value = S.bri; $('#rWarm').value = S.warm; $('#rCon').value = S.con; $('#rFs').value = S.fs;
+  $('#rBri').value = S.bri; $('#rWarm').value = S.warm; $('#rCon').value = S.con; $('#rFs').value = S.fs; if (typeof adjShow === 'function') adjShow();
   $$('#profiles button').forEach(b => b.classList.toggle('on', b.textContent === S.prof));
 }
 function autoCheck() {
@@ -643,6 +643,16 @@ const MSG = { hi: 'Subrayar: mantén presionada una palabra y arrastra para eleg
 $('#bUndo').onclick = () => { const f = UNDO.pop(); if (f) { f(); saveMetaSoon(); } else toast('No hay nada que deshacer'); };
 [['rBri', 'bri'], ['rWarm', 'warm'], ['rCon', 'con']].forEach(([id, p]) => $('#' + id).oninput = e => { S[p] = +e.target.value; S.manual = true; sync(); });
 $('#rFs').oninput = e => { S.fs = +e.target.value; document.documentElement.style.setProperty('--fs', S.fs + 'px'); };
+let ADJ = { rBri: ['Brillo', '%'], rWarm: ['Calidez', '%'], rCon: ['Contraste', '%'], rFs: ['Letra', ' px'] }, adjCur = 'rBri';
+function adjShow() {
+  Object.keys(ADJ).forEach(id => $('#' + id).classList.toggle('cur', id === adjCur));
+  $$('.adjs button').forEach(b => b.classList.toggle('on', b.dataset.adj === adjCur));
+  $('#adjname').textContent = ADJ[adjCur][0]; $('#adjval').textContent = $('#' + adjCur).value + ADJ[adjCur][1];
+}
+$$('.adjs button').forEach(b => b.onclick = () => { adjCur = b.dataset.adj; adjShow(); });
+$('#adjbox').addEventListener('input', adjShow);
+$('#bClose').onclick = $('#adjOk').onclick = () => setMore(false);
+adjShow();
 $('#rFs').onchange = () => { sync(); if (S.doc && S.doc.kind === 'reflow') relayout(S.meta.pos); };
 const look = () => ({ prof: S.prof, bri: S.bri, warm: S.warm, con: S.con, fs: S.fs });
 $('#sDoc').onclick = () => { if (!S.meta) return toast('Abre un archivo primero.'); S.meta.profile = look(); saveMetaSoon(); toast('Luz guardada para este documento'); };

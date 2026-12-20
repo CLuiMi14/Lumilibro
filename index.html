@@ -8,40 +8,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png?v=3">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head><body>
 <header>
  <button id="bMenu" title="Índice, búsqueda, marcas y biblioteca">☰</button>
  <svg class="logo" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#F6D9A0"/><path d="M100 20A80 80 0 0 1 100 180Z" fill="#1F2A4D"/><rect x="62" y="55" width="76" height="92" rx="8" fill="#FFFCF4" stroke="#14213D" stroke-width="7"/></svg>
  <div class="doc" id="docname">Lumilibro</div>
  <button id="bMore" title="Mostrar u ocultar opciones">⌄ Opciones</button>
- <div id="hmore">
-  <div class="chips" id="profiles"></div>
-  <div class="tools">
-   <button id="bPanel" class="tile" title="Ajustar luz"><span>☀</span>Luz</button>
-   <button id="bMode" class="tile" title="1 o 2 páginas"><span>▯▯</span>2 págs</button>
-   <button id="bHi" class="tile amber" title="Subrayar: activa y selecciona texto"><span>🖍</span>Subrayar</button>
-   <button id="bNote" class="tile" title="Nota: toca la hoja"><span>📝</span>Nota</button>
-   <button id="bPen" class="tile" title="Lápiz"><span>✏️</span>Lápiz</button>
-   <button id="bUndo" class="tile" title="Deshacer"><span>↶</span>Deshacer</button>
-   <button id="bBm" class="tile" title="Marcar página"><span>🔖</span>Marcar</button>
-   <button id="bRead" class="tile" title="Leer en voz alta"><span>🔊</span>Voz</button>
-   <button id="bFocus" class="tile" title="Modo enfoque"><span>🎯</span>Enfoque</button>
-   <button id="bInfo" class="tile" title="Información, respaldo y seguridad"><span>ⓘ</span>Info</button>
-   <button id="bBreak" class="tile" title="Pausas"><span>⏱</span>Pausa</button>
-  </div>
- </div>
 </header>
-<div class="bar" id="panel">
- <label>Brillo <input type="range" id="rBri" min="40" max="100" value="100"></label>
- <label>Calidez <input type="range" id="rWarm" min="0" max="100" value="0"></label>
- <label>Contraste <input type="range" id="rCon" min="70" max="130" value="100"></label>
- <label>Letra <input type="range" id="rFs" min="12" max="28" value="16"></label>
- <label>Cálido automático desde <select id="sAuto"><option value="">no</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
- <span class="grp">Guardar esta luz: <button id="sDoc">para este documento</button><button id="sType">para este tipo</button><button id="sAll">para todos</button></span>
- <label>Pausa cada <select id="sBreak"><option>10</option><option>20</option><option>30</option><option>45</option></select> min <button id="bBreakInfo" title="¿Por qué?">ⓘ</button></label>
- <span class="note-txt">El brillo real de la pantalla no cambia: solo cómo se ve el documento.</span>
-</div>
 <div class="bar" id="readbar">
  <button id="rPlay">▶ Leer</button><button id="rStop">■</button>
  <label>Velocidad <input type="range" id="rRate" min="0.6" max="2" step="0.1" value="1"> <b id="rRateV">1.0×</b></label>
@@ -62,6 +36,39 @@
   </div>
   <div id="busyMsg">Abriendo…</div>
  </div>
+ <aside id="hmore">
+  <div id="adjbox"><b id="adjname">Brillo</b><span id="adjval">100%</span>
+   <input type="range" id="rBri" min="40" max="100" value="100" aria-label="Brillo">
+   <input type="range" id="rWarm" min="0" max="100" value="0" aria-label="Calidez">
+   <input type="range" id="rCon" min="70" max="130" value="100" aria-label="Contraste">
+   <input type="range" id="rFs" min="12" max="28" value="16" aria-label="Letra">
+   <button id="adjOk" title="Cerrar opciones">Listo ✓</button>
+  </div>
+  <div id="optlist">
+   <div class="ophead"><b>Opciones</b><button id="bClose" title="Cerrar opciones">✕</button></div>
+   <div class="adjs"><button data-adj="rBri" class="on">☀ Brillo</button><button data-adj="rWarm">🔥 Calidez</button><button data-adj="rCon">◐ Contraste</button><button data-adj="rFs">Aa Letra</button></div>
+   <div class="chips" id="profiles"></div>
+<div class="tools">
+   <button id="bPanel" class="tile" title="Más ajustes de luz: automático, guardar, pausa"><span>⚙</span>Más luz</button>
+   <button id="bMode" class="tile" title="1 o 2 páginas"><span>▯▯</span>2 págs</button>
+   <button id="bHi" class="tile amber" title="Subrayar: activa y selecciona texto"><span>🖍</span>Subrayar</button>
+   <button id="bNote" class="tile" title="Nota: toca la hoja"><span>📝</span>Nota</button>
+   <button id="bPen" class="tile" title="Lápiz"><span>✏️</span>Lápiz</button>
+   <button id="bUndo" class="tile" title="Deshacer"><span>↶</span>Deshacer</button>
+   <button id="bBm" class="tile" title="Marcar página"><span>🔖</span>Marcar</button>
+   <button id="bRead" class="tile" title="Leer en voz alta"><span>🔊</span>Voz</button>
+   <button id="bFocus" class="tile" title="Modo enfoque"><span>🎯</span>Enfoque</button>
+   <button id="bInfo" class="tile" title="Información, respaldo y seguridad"><span>ⓘ</span>Info</button>
+   <button id="bBreak" class="tile" title="Pausas"><span>⏱</span>Pausa</button>
+  </div>
+<div class="bar" id="panel">
+ <label>Cálido automático desde <select id="sAuto"><option value="">no</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
+ <span class="grp">Guardar esta luz: <button id="sDoc">para este documento</button><button id="sType">para este tipo</button><button id="sAll">para todos</button></span>
+ <label>Pausa cada <select id="sBreak"><option>10</option><option>20</option><option>30</option><option>45</option></select> min <button id="bBreakInfo" title="¿Por qué?">ⓘ</button></label>
+ <span class="note-txt">El brillo real de la pantalla no cambia: solo cómo se ve el documento.</span>
+</div>
+ </div>
+ </aside>
 </div>
 <footer><button id="prev">◀</button><input type="range" id="seek" min="1" value="1"><span id="pg">–</span><button id="next">▶</button></footer>
 <input type="file" id="file" accept=".pdf,.docx,.epub,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
@@ -100,5 +107,5 @@
 <div id="pause"><div class="card"><div style="font-size:38px">👀</div><b>Pausa para los ojos</b><p>Mira algo a unos 6 metros de distancia durante 20 segundos.</p><div class="big" id="pcount">20</div>
  <div id="pinfo"><b>Regla 20-20-20.</b> La Academia Americana de Oftalmología (aao.org) la recomienda para aliviar la fatiga visual al usar pantallas: cada 20 minutos, mirar algo a 20 pies (unos 6 metros) por 20 segundos. Es una pauta de comodidad; no reemplaza una consulta con tu oftalmólogo.</div>
  <button id="pInfo">ⓘ ¿Por qué?</button> <button id="pSkip">Omitir</button> <button id="pLater">En 5 min</button></div></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2"></script>
 </body></html>
